@@ -1,0 +1,12 @@
+{
+  "base_url": "http://10.12.16.203:3000",
+  "api_key": "",
+  "api_key_env": "sk-Jz00ZVdMA8SIN5NDhJoMv0lIi5g13HFtGUHSlhpzRf0914RU",
+  "methods": ["chat", "responses", "embeddings"],
+  "models": "",
+  "concurrency": 32,
+  "timeout_s": 10,
+  "retries": 1,
+  "schedule_enabled": true,
+  "schedule_every_min": 1
+}

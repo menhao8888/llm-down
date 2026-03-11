@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>LLM 模型探测控制台 v0.2.0</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script defer src="/app.js"></script>
+  </head>
+  <body>
+    <header class="top">
+      <div class="brand">
+        <div class="brand-mark"></div>
+        <div class="brand-text">
+          <div class="brand-title">LLM 模型探测控制台 v0.2.0</div>
+          <div class="brand-sub">配置文件驱动 · 自动探测 · 可视化结果</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <div id="nextProbeBadge" class="badge badge-warn">下次探测：--:--</div>
+        <div id="healthBadge" class="badge badge-muted">连接中…</div>
+      </div>
+    </header>
+
+    <main class="shell">
+      <section class="panel">
+        <div class="card">
+          <div class="card-h">
+            <div class="card-title">状态概览</div>
+            <div id="jobMeta" class="card-sub">未开始</div>
+          </div>
+
+          <div class="kpi">
+            <div class="k">
+              <div class="k-l">总数</div>
+              <div id="kTotal" class="k-v">-</div>
+            </div>
+            <div class="k">
+              <div class="k-l">完成</div>
+              <div id="kDone" class="k-v">-</div>
+            </div>
+            <div class="k">
+              <div class="k-l">可用</div>
+              <div id="kOk" class="k-v k-v-ok">-</div>
+            </div>
+            <div class="k">
+              <div class="k-l">不可用</div>
+              <div id="kFail" class="k-v k-v-fail">-</div>
+            </div>
+          </div>
+
+          <div class="progress">
+            <div class="progress-track">
+              <div id="progressBar" class="progress-bar" style="width: 0%"></div>
+            </div>
+            <div id="progressText" class="progress-text">0%</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="card">
+          <div class="card-h">
+            <div class="card-title">结果列表</div>
+            <div class="card-sub">点击行查看每个模型的多端点尝试详情</div>
+          </div>
+
+          <div class="toolbar">
+            <div class="stack">
+              <input id="search" class="input input-sm" type="text" spellcheck="false" placeholder="搜索模型 / 错误信息" />
+              <div class="seg">
+                <button class="seg-btn seg-on" data-only="all" type="button">全部</button>
+                <button class="seg-btn" data-only="ok" type="button">可用</button>
+                <button class="seg-btn" data-only="fail" type="button">不可用</button>
+              </div>
+            </div>
+            <div class="stack">
+              <select id="sort" class="select">
+                <option value="name_asc">按名称</option>
+                <option value="latency_asc">按延迟（快→慢）</option>
+                <option value="latency_desc">按延迟（慢→快）</option>
+                <option value="status_desc">按状态码（高→低）</option>
+              </select>
+              <div id="filteredHint" class="hint">-</div>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th class="col-model">模型</th>
+                  <th class="col-hist">历史</th>
+                  <th class="col-ok">状态</th>
+                  <th class="col-method">方式</th>
+                  <th class="col-code">HTTP</th>
+                  <th class="col-lat">延迟</th>
+                  <th class="col-err">错误</th>
+                </tr>
+              </thead>
+              <tbody id="tbody">
+                <tr>
+                  <td colspan="7" class="empty">等待任务开始…</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="pager">
+            <button id="prevPage" class="btn btn-ghost btn-sm" type="button" disabled>上一页</button>
+            <div id="pageInfo" class="hint">-</div>
+            <button id="nextPage" class="btn btn-ghost btn-sm" type="button" disabled>下一页</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div id="modal" class="modal modal-off" role="dialog" aria-modal="true">
+      <div class="modal-backdrop" data-close="1"></div>
+      <div class="modal-card">
+        <div class="modal-h">
+          <div class="modal-title" id="modalTitle">模型详情</div>
+          <button class="btn btn-ghost btn-sm" data-close="1" type="button">关闭</button>
+        </div>
+        <div class="modal-body">
+          <div id="modalSummary" class="mono"></div>
+          <div class="chart-box">
+            <div class="chart-head">
+              <div class="chart-title">可用性时段</div>
+              <div class="chart-ranges">
+                <button class="chip chip-on" data-range="1h" type="button">1h</button>
+                <button class="chip" data-range="6h" type="button">6h</button>
+                <button class="chip" data-range="24h" type="button">24h</button>
+                <button class="chip" data-range="7d" type="button">7d</button>
+                <button class="chip" data-range="1m" type="button">1月</button>
+                <button class="chip" data-range="6m" type="button">6个月</button>
+                <button class="chip" data-range="1y" type="button">1年</button>
+              </div>
+            </div>
+            <div id="chartHint" class="hint">-</div>
+            <svg id="availChart" class="chart" viewBox="0 0 1000 140" preserveAspectRatio="none"></svg>
+          </div>
+          <div class="attempts" id="modalAttempts"></div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
